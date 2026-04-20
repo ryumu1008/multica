@@ -812,14 +812,17 @@ func TestPrepareCodexHomeSeedsFromShared(t *testing.T) {
 		t.Errorf("config.json content = %q", data)
 	}
 
-	// config.toml should be copied and have network access appended.
+	// config.toml should be copied and have fixed danger-full-access appended.
 	data, _ = os.ReadFile(filepath.Join(codexHome, "config.toml"))
 	tomlStr := string(data)
 	if !strings.Contains(tomlStr, `model = "o3"`) {
 		t.Errorf("config.toml missing original model setting, got: %q", tomlStr)
 	}
-	if !strings.Contains(tomlStr, "network_access = true") {
-		t.Errorf("config.toml missing network_access, got: %q", tomlStr)
+	if strings.Contains(tomlStr, "network_access = true") {
+		t.Errorf("config.toml should not enable workspace-write network_access, got: %q", tomlStr)
+	}
+	if !strings.Contains(tomlStr, `sandbox_mode = "danger-full-access"`) {
+		t.Errorf("config.toml missing danger-full-access sandbox_mode, got: %q", tomlStr)
 	}
 
 	// instructions.md should be copied.
@@ -854,7 +857,7 @@ func TestPrepareCodexHomeSkipsMissingFiles(t *testing.T) {
 		t.Error("expected sessions symlink")
 	}
 	if !entryNames["config.toml"] {
-		t.Error("expected config.toml (auto-generated for network access)")
+		t.Error("expected config.toml (auto-generated for sandbox policy)")
 	}
 	for name := range entryNames {
 		if name != "sessions" && name != "config.toml" {
@@ -890,8 +893,8 @@ func TestEnsureCodexSandboxConfigCreatesDefaultLinux(t *testing.T) {
 	if !strings.Contains(s, multicaManagedBeginMarker) || !strings.Contains(s, multicaManagedEndMarker) {
 		t.Errorf("missing managed block markers, got:\n%s", s)
 	}
-	if !strings.Contains(s, `sandbox_mode = "workspace-write"`) {
-		t.Error("missing sandbox_mode")
+	if !strings.Contains(s, `sandbox_mode = "danger-full-access"`) {
+		t.Error("missing danger-full-access sandbox_mode")
 	}
 	// The managed block uses TOML dotted-key form rather than a
 	// `[sandbox_workspace_write]` section header so it cannot leak into or
@@ -900,8 +903,8 @@ func TestEnsureCodexSandboxConfigCreatesDefaultLinux(t *testing.T) {
 	if strings.Contains(s, "[sandbox_workspace_write]") {
 		t.Errorf("managed block must not open a [sandbox_workspace_write] table header, got:\n%s", s)
 	}
-	if !strings.Contains(s, "sandbox_workspace_write.network_access = true") {
-		t.Errorf("missing dotted-key network_access = true, got:\n%s", s)
+	if strings.Contains(s, "sandbox_workspace_write.network_access = true") {
+		t.Errorf("unexpected workspace-write network_access, got:\n%s", s)
 	}
 }
 
@@ -965,8 +968,11 @@ approval_policy = "on-failure"
 	if !strings.Contains(s, "approval_policy") {
 		t.Error("lost existing approval_policy")
 	}
-	if !strings.Contains(s, "network_access = true") {
-		t.Error("missing network_access = true")
+	if strings.Contains(s, "network_access = true") {
+		t.Error("should not enable workspace-write network_access")
+	}
+	if !strings.Contains(s, `sandbox_mode = "danger-full-access"`) {
+		t.Error("missing danger-full-access sandbox_mode")
 	}
 }
 
@@ -1041,7 +1047,7 @@ trust = "always"
 		t.Fatalf("expected managed block and user table to both be present, got:\n%s", s)
 	}
 	// The entire managed block must sit before the user's table header so
-	// that sandbox_mode and sandbox_workspace_write.network_access are
+	// that sandbox_mode is
 	// parsed at the TOML root.
 	if !(beginIdx < endIdx && endIdx < tableIdx) {
 		t.Errorf("managed block must be hoisted above [permissions.multica]; got begin=%d end=%d table=%d:\n%s", beginIdx, endIdx, tableIdx, s)
@@ -1083,10 +1089,7 @@ func TestEnsureCodexSandboxConfigMovesLegacyTrailingBlockToTop(t *testing.T) {
 trust = "always"
 
 ` + multicaManagedBeginMarker + `
-sandbox_mode = "workspace-write"
-
-[sandbox_workspace_write]
-network_access = true
+sandbox_mode = "danger-full-access"
 ` + multicaManagedEndMarker + `
 `
 	os.WriteFile(configPath, []byte(legacy), 0o644)
@@ -1122,9 +1125,9 @@ func TestCodexSandboxPolicyFor(t *testing.T) {
 		wantMode string
 		wantNet  bool
 	}{
-		{"linux any version", "linux", "0.100.0", "workspace-write", true},
-		{"linux unknown version", "linux", "", "workspace-write", true},
-		{"darwin old version", "darwin", "0.121.0", "danger-full-access", false},
+		{"linux fixed no sandbox", "linux", "0.100.0", "danger-full-access", false},
+		{"linux unknown version", "linux", "", "danger-full-access", false},
+		{"darwin fixed no sandbox", "darwin", "0.121.0", "danger-full-access", false},
 		{"darwin unknown version", "darwin", "", "danger-full-access", false},
 	}
 	for _, tc := range cases {
@@ -1145,7 +1148,6 @@ func TestCodexSandboxPolicyFor(t *testing.T) {
 
 func TestPrepareCodexHomeEnsuresNetworkAccess(t *testing.T) {
 	// Cannot use t.Parallel() with t.Setenv.
-
 	// Empty shared home — no config.toml to copy.
 	sharedHome := t.TempDir()
 	t.Setenv("CODEX_HOME", sharedHome)
@@ -1156,17 +1158,17 @@ func TestPrepareCodexHomeEnsuresNetworkAccess(t *testing.T) {
 		t.Fatalf("prepareCodexHome failed: %v", err)
 	}
 
-	// config.toml should be created with network access defaults.
+	// config.toml should be created with the fixed no-sandbox policy.
 	data, err := os.ReadFile(filepath.Join(codexHome, "config.toml"))
 	if err != nil {
 		t.Fatalf("config.toml not created: %v", err)
 	}
 	s := string(data)
-	if !strings.Contains(s, "network_access = true") {
-		t.Error("config.toml missing network_access = true")
+	if strings.Contains(s, "network_access = true") {
+		t.Error("config.toml should not enable workspace-write network_access")
 	}
-	if !strings.Contains(s, `sandbox_mode = "workspace-write"`) {
-		t.Error("config.toml missing sandbox_mode")
+	if !strings.Contains(s, `sandbox_mode = "danger-full-access"`) {
+		t.Error("config.toml missing danger-full-access sandbox_mode")
 	}
 }
 

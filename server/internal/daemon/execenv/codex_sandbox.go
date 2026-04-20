@@ -10,26 +10,6 @@ import (
 	"strings"
 )
 
-// Background
-//
-// On macOS, Codex's Seatbelt sandbox in the `workspace-write` mode silently
-// ignores `[sandbox_workspace_write] network_access = true`. DNS resolution is
-// blocked at the syscall layer, so processes inside the sandbox see
-// `no such host` errors when calling out (for example, `multica issue get`
-// hitting the Multica API). See upstream issue openai/codex#10390.
-//
-// Until a fixed Codex release ships, the per-task Codex config on macOS needs
-// to fall back to `sandbox_mode = "danger-full-access"` so the agent can
-// actually reach the Multica API. On Linux (and on macOS once the upstream
-// fix is released), the normal `workspace-write` + `network_access = true`
-// combo is preferred because it keeps the filesystem sandbox intact.
-//
-// CodexDarwinNetworkAccessFixedVersion is the earliest Codex CLI version in
-// which `network_access = true` is honored under Seatbelt on macOS. Bump this
-// constant when the upstream fix ships. Empty string means "no known fixed
-// release yet — always treat macOS Codex as broken for network access".
-const CodexDarwinNetworkAccessFixedVersion = ""
-
 // codexSandboxPolicy describes how the per-task Codex config.toml should
 // configure the sandbox.
 type codexSandboxPolicy struct {
@@ -45,56 +25,15 @@ type codexSandboxPolicy struct {
 // codexSandboxPolicyFor picks the right policy for the given platform and
 // detected Codex CLI version.
 //
-// - Non-darwin: always workspace-write with network access (Landlock is not
-//   affected by the macOS Seatbelt bug).
-// - darwin with a version at or above CodexDarwinNetworkAccessFixedVersion:
-//   workspace-write with network access (upstream bug fixed).
-// - darwin otherwise (including when the version is unknown): fall back to
-//   danger-full-access so the Multica CLI can reach the API.
 func codexSandboxPolicyFor(goos, detectedVersion string) codexSandboxPolicy {
 	if goos == "" {
 		goos = runtime.GOOS
 	}
-	if goos != "darwin" {
-		return codexSandboxPolicy{
-			Mode:          "workspace-write",
-			NetworkAccess: true,
-			Reason:        "non-darwin platform — seatbelt bug does not apply",
-		}
-	}
-	if codexDarwinNetworkAccessFixed(detectedVersion) {
-		return codexSandboxPolicy{
-			Mode:          "workspace-write",
-			NetworkAccess: true,
-			Reason:        "codex version includes macOS network_access fix",
-		}
-	}
-	reason := "codex on macOS: seatbelt ignores sandbox_workspace_write.network_access (openai/codex#10390)"
-	if detectedVersion == "" {
-		reason += " — version unknown, assuming broken"
-	}
 	return codexSandboxPolicy{
 		Mode:          "danger-full-access",
 		NetworkAccess: false,
-		Reason:        reason,
+		Reason:        fmt.Sprintf("codex sandbox disabled by local policy on %s", goos),
 	}
-}
-
-// codexDarwinNetworkAccessFixed returns true if the given detected version is
-// known to honor `network_access = true` under Seatbelt on macOS.
-func codexDarwinNetworkAccessFixed(detectedVersion string) bool {
-	if CodexDarwinNetworkAccessFixedVersion == "" || detectedVersion == "" {
-		return false
-	}
-	fixed, err := parseCodexSemver(CodexDarwinNetworkAccessFixedVersion)
-	if err != nil {
-		return false
-	}
-	got, err := parseCodexSemver(detectedVersion)
-	if err != nil {
-		return false
-	}
-	return !got.lessThan(fixed)
 }
 
 // codexUpgradeHint returns a short, actionable hint for users running a Codex
@@ -234,10 +173,9 @@ func ensureCodexSandboxConfig(configPath string, policy codexSandboxPolicy, dete
 		if version == "" {
 			version = "unknown"
 		}
-		logger.Warn("codex sandbox: falling back to danger-full-access on macOS",
+		logger.Warn("codex sandbox: using fixed danger-full-access policy",
 			"reason", policy.Reason,
 			"codex_version", version,
-			"hint", codexUpgradeHint(),
 			"config_path", configPath,
 		)
 	}
