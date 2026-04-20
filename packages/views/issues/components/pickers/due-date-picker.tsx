@@ -42,7 +42,7 @@ export function DueDatePicker({
                 {date.toLocaleDateString("en-US", { month: "short", day: "numeric" })}
               </span>
             ) : (
-              <span className="text-muted-foreground">Due date</span>
+              <span className="text-muted-foreground">截止时间</span>
             )}
           </>
         )}
@@ -67,7 +67,7 @@ export function DueDatePicker({
               }}
               className="text-muted-foreground hover:text-foreground"
             >
-              Clear date
+              清除日期
             </Button>
           </div>
         )}

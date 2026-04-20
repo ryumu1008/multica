@@ -29,7 +29,7 @@ interface ReplyInputProps {
 
 function ReplyInput({
   issueId,
-  placeholder = "Leave a reply...",
+  placeholder = "留下回复...",
   avatarType,
   avatarId,
   onSubmit,

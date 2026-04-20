@@ -125,7 +125,7 @@ const TEMPLATES: AutopilotTemplate[] = [
 function formatRelativeDate(date: string): string {
   const diff = Date.now() - new Date(date).getTime();
   const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-  if (days < 1) return "Today";
+  if (days < 1) return "今天";
   if (days === 1) return "1d ago";
   if (days < 30) return `${days}d ago`;
   const months = Math.floor(days / 30);
@@ -243,7 +243,7 @@ function CreateAutopilotDialog({
           timezone: triggerConfig.timezone,
         });
       } catch {
-        toast.error("Autopilot created, but trigger failed to save");
+        toast.error("自动驾驶已创建，但触发器保存失败");
       }
 
       onOpenChange(false);
@@ -251,9 +251,9 @@ function CreateAutopilotDialog({
       setDescription("");
       setAssigneeId("");
       setTriggerConfig(getDefaultTriggerConfig());
-      toast.success("Autopilot created");
+      toast.success("自动驾驶已创建");
     } catch {
-      toast.error("Failed to create autopilot");
+      toast.error("创建自动驾驶失败");
     } finally {
       setSubmitting(false);
     }
@@ -262,16 +262,16 @@ function CreateAutopilotDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg">
-        <DialogTitle>New Autopilot</DialogTitle>
+        <DialogTitle>新建自动驾驶</DialogTitle>
         <div className="space-y-5 pt-2">
           {/* Name */}
           <div>
-            <label className="text-xs font-medium text-muted-foreground">Name</label>
+            <label className="text-xs font-medium text-muted-foreground">名称</label>
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Daily code review"
+              placeholder="例如：每日代码评审"
               className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-ring"
               autoFocus
             />
@@ -279,11 +279,11 @@ function CreateAutopilotDialog({
 
           {/* Prompt */}
           <div>
-            <label className="text-xs font-medium text-muted-foreground">Prompt</label>
+            <label className="text-xs font-medium text-muted-foreground">提示词</label>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Step-by-step instructions for the agent..."
+              placeholder="写给代理的分步执行说明..."
               rows={6}
               className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-ring resize-y"
             />
@@ -291,14 +291,14 @@ function CreateAutopilotDialog({
 
           {/* Agent */}
           <div>
-            <label className="text-xs font-medium text-muted-foreground">Agent</label>
+            <label className="text-xs font-medium text-muted-foreground">代理</label>
             <Select value={assigneeId} onValueChange={(v) => v && setAssigneeId(v)}>
               <SelectTrigger className="mt-1 w-full">
                 <SelectValue>
                   {(value: string | null) => {
-                    if (!value) return "Select agent...";
+                    if (!value) return "选择代理...";
                     const agent = activeAgents.find((a) => a.id === value);
-                    return agent?.name ?? "Unknown Agent";
+                    return agent?.name ?? "未知代理";
                   }}
                 </SelectValue>
               </SelectTrigger>
@@ -314,7 +314,7 @@ function CreateAutopilotDialog({
 
           {/* Schedule */}
           <div>
-            <label className="text-xs font-medium text-muted-foreground">Schedule</label>
+            <label className="text-xs font-medium text-muted-foreground">计划</label>
             <div className="mt-2">
               <TriggerConfigSection config={triggerConfig} onChange={setTriggerConfig} />
             </div>
@@ -323,10 +323,10 @@ function CreateAutopilotDialog({
           {/* Actions */}
           <div className="flex justify-end gap-2 pt-1">
             <Button size="sm" variant="outline" onClick={() => onOpenChange(false)}>
-              Cancel
+              取消
             </Button>
             <Button size="sm" onClick={handleSubmit} disabled={!title.trim() || !assigneeId || submitting}>
-              {submitting ? "Creating..." : "Create"}
+              {submitting ? "创建中..." : "创建"}
             </Button>
           </div>
         </div>
@@ -352,14 +352,14 @@ export function AutopilotsPage() {
       <PageHeader className="justify-between px-5">
         <div className="flex items-center gap-2">
           <Zap className="h-4 w-4 text-muted-foreground" />
-          <h1 className="text-sm font-medium">Autopilot</h1>
+          <h1 className="text-sm font-medium">自动驾驶</h1>
           {!isLoading && autopilots.length > 0 && (
             <span className="text-xs text-muted-foreground tabular-nums">{autopilots.length}</span>
           )}
         </div>
         <Button size="sm" variant="outline" onClick={() => openCreate()}>
           <Plus className="h-3.5 w-3.5 mr-1" />
-          New autopilot
+          新建自动驾驶
         </Button>
       </PageHeader>
 
@@ -384,9 +384,9 @@ export function AutopilotsPage() {
         ) : autopilots.length === 0 ? (
           <div className="flex flex-col items-center py-16 px-5">
             <Zap className="h-10 w-10 mb-3 text-muted-foreground opacity-30" />
-            <p className="text-sm text-muted-foreground">No autopilots yet</p>
+            <p className="text-sm text-muted-foreground">还没有自动驾驶任务</p>
             <p className="text-xs text-muted-foreground mt-1 mb-6">
-              Schedule recurring tasks for your AI agents. Pick a template or start from scratch.
+              给你的 AI 代理安排周期性任务。可以先选模板，也可以从零开始。
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 w-full max-w-3xl">
               {TEMPLATES.map((t) => {
@@ -409,7 +409,7 @@ export function AutopilotsPage() {
             </div>
             <Button size="sm" variant="outline" className="mt-4" onClick={() => openCreate()}>
               <Plus className="h-3.5 w-3.5 mr-1" />
-              Start from scratch
+              从零开始
             </Button>
           </div>
         ) : (
@@ -417,11 +417,11 @@ export function AutopilotsPage() {
             {/* Column headers */}
             <div className="sticky top-0 z-[1] flex h-8 items-center gap-2 border-b bg-muted/30 px-5 text-xs font-medium text-muted-foreground">
               <span className="shrink-0 w-4" />
-              <span className="min-w-0 flex-1">Name</span>
-              <span className="w-32 shrink-0">Agent</span>
-              <span className="w-24 text-center shrink-0">Mode</span>
-              <span className="w-20 text-center shrink-0">Status</span>
-              <span className="w-20 text-right shrink-0">Last run</span>
+              <span className="min-w-0 flex-1">名称</span>
+              <span className="w-32 shrink-0">代理</span>
+              <span className="w-24 text-center shrink-0">模式</span>
+              <span className="w-20 text-center shrink-0">状态</span>
+              <span className="w-20 text-right shrink-0">上次运行</span>
             </div>
             {autopilots.map((autopilot) => (
               <AutopilotRow key={autopilot.id} autopilot={autopilot} />

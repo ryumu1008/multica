@@ -476,7 +476,7 @@ export function TaskRunHistory({ issueId }: TaskRunHistoryProps) {
       <CollapsibleTrigger className="flex w-full items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors py-1">
         <ChevronRight className={cn("h-3 w-3 transition-transform", open && "rotate-90")} />
         <Clock className="h-3 w-3" />
-        <span>Execution history ({completedTasks.length})</span>
+        <span>执行历史（{completedTasks.length}）</span>
       </CollapsibleTrigger>
       <CollapsibleContent>
         <div className="mt-1 space-y-2">

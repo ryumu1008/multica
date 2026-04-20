@@ -40,7 +40,7 @@ import { PriorityIcon } from "../../issues/components/priority-icon";
 function formatRelativeDate(date: string): string {
   const diff = Date.now() - new Date(date).getTime();
   const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-  if (days < 1) return "Today";
+  if (days < 1) return "今天";
   if (days === 1) return "1d ago";
   if (days < 30) return `${days}d ago`;
   const months = Math.floor(days / 30);
@@ -238,14 +238,14 @@ export function ProjectsPage() {
       <PageHeader className="justify-between px-5">
         <div className="flex items-center gap-2">
           <FolderKanban className="h-4 w-4 text-muted-foreground" />
-          <h1 className="text-sm font-medium">Projects</h1>
+          <h1 className="text-sm font-medium">项目</h1>
           {!isLoading && projects.length > 0 && (
             <span className="text-xs text-muted-foreground tabular-nums">{projects.length}</span>
           )}
         </div>
         <Button size="sm" variant="outline" onClick={openCreateProject}>
           <Plus className="h-3.5 w-3.5 mr-1" />
-          New project
+          新建项目
         </Button>
       </PageHeader>
 
@@ -271,9 +271,9 @@ export function ProjectsPage() {
         ) : projects.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-24 text-muted-foreground">
             <FolderKanban className="h-10 w-10 mb-3 opacity-30" />
-            <p className="text-sm">No projects yet</p>
+            <p className="text-sm">还没有项目</p>
             <Button size="sm" variant="outline" className="mt-3" onClick={openCreateProject}>
-              Create your first project
+              创建第一个项目
             </Button>
           </div>
         ) : (
@@ -282,12 +282,12 @@ export function ProjectsPage() {
             <div className="sticky top-0 z-[1] flex h-8 items-center gap-2 border-b bg-muted/30 px-5 text-xs font-medium text-muted-foreground">
               {/* Icon spacer + Name */}
               <span className="shrink-0 w-[24px]" />
-              <span className="min-w-0 flex-1">Name</span>
-              <span className="w-24 text-center shrink-0">Priority</span>
-              <span className="w-28 text-center shrink-0">Status</span>
-              <span className="w-24 text-center shrink-0">Progress</span>
-              <span className="w-10 text-center shrink-0">Lead</span>
-              <span className="w-20 text-right shrink-0">Created</span>
+              <span className="min-w-0 flex-1">名称</span>
+              <span className="w-24 text-center shrink-0">优先级</span>
+              <span className="w-28 text-center shrink-0">状态</span>
+              <span className="w-24 text-center shrink-0">进度</span>
+              <span className="w-10 text-center shrink-0">负责人</span>
+              <span className="w-20 text-right shrink-0">创建时间</span>
             </div>
             {/* Rows */}
             {projects.map((project) => (

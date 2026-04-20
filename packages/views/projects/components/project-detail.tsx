@@ -137,7 +137,7 @@ function ProjectIssuesContent({ projectIssues }: { projectIssues: Issue[] }) {
       if (newPosition !== undefined) updates.position = newPosition;
       updateIssueMutation.mutate(
         { id: issueId, ...updates },
-        { onError: () => toast.error("Failed to move issue") },
+        { onError: () => toast.error("移动任务失败") },
       );
     },
     [updateIssueMutation],
@@ -147,8 +147,8 @@ function ProjectIssuesContent({ projectIssues }: { projectIssues: Issue[] }) {
     return (
       <div className="flex flex-1 min-h-0 flex-col items-center justify-center gap-2 text-muted-foreground">
         <ListTodo className="h-10 w-10 text-muted-foreground/40" />
-        <p className="text-sm">No issues linked</p>
-        <p className="text-xs">Assign issues to this project from the issue detail page.</p>
+        <p className="text-sm">当前没有关联任务</p>
+        <p className="text-xs">去任务详情页把任务关联到这个项目。</p>
       </div>
     );
   }
@@ -301,7 +301,7 @@ export function ProjectDetail({ projectId }: { projectId: string }) {
         <TitleEditor
           key={`title-${projectId}`}
           defaultValue={project.title}
-          placeholder="Project title"
+          placeholder="项目标题"
           className="mt-2 w-full text-base font-semibold leading-snug tracking-tight"
           onBlur={(value) => {
             const trimmed = value.trim();
@@ -316,11 +316,11 @@ export function ProjectDetail({ projectId }: { projectId: string }) {
           className={`flex w-full items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition-colors mb-2 hover:bg-accent/70 ${propertiesOpen ? "" : "text-muted-foreground hover:text-foreground"}`}
           onClick={() => setPropertiesOpen(!propertiesOpen)}
         >
-          Properties
+          属性
           <ChevronRight className={`!size-3 shrink-0 stroke-[2.5] text-muted-foreground transition-transform ${propertiesOpen ? "rotate-90" : ""}`} />
         </button>
         {propertiesOpen && <div className="space-y-0.5 pl-2">
-          <PropRow label="Status">
+          <PropRow label="状态">
             <DropdownMenu>
               <DropdownMenuTrigger
                 render={
@@ -341,7 +341,7 @@ export function ProjectDetail({ projectId }: { projectId: string }) {
               </DropdownMenuContent>
             </DropdownMenu>
           </PropRow>
-          <PropRow label="Priority">
+          <PropRow label="优先级">
             <DropdownMenu>
               <DropdownMenuTrigger
                 render={
@@ -362,7 +362,7 @@ export function ProjectDetail({ projectId }: { projectId: string }) {
               </DropdownMenuContent>
             </DropdownMenu>
           </PropRow>
-          <PropRow label="Lead">
+          <PropRow label="负责人">
             <Popover open={leadOpen} onOpenChange={(v) => { setLeadOpen(v); if (!v) setLeadFilter(""); }}>
               <PopoverTrigger
                 render={
@@ -373,7 +373,7 @@ export function ProjectDetail({ projectId }: { projectId: string }) {
                         <span>{getActorName(project.lead_type, project.lead_id)}</span>
                       </>
                     ) : (
-                      <span className="text-muted-foreground">No lead</span>
+                      <span className="text-muted-foreground">未设置负责人</span>
                     )}
                   </button>
                 }
@@ -384,7 +384,7 @@ export function ProjectDetail({ projectId }: { projectId: string }) {
                     type="text"
                     value={leadFilter}
                     onChange={(e) => setLeadFilter(e.target.value)}
-                    placeholder="Assign lead..."
+                    placeholder="指定负责人..."
                     className="w-full bg-transparent text-sm placeholder:text-muted-foreground outline-none"
                   />
                 </div>

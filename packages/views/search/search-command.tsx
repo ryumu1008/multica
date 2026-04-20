@@ -107,14 +107,14 @@ interface NavPage {
 }
 
 const navPages: NavPage[] = [
-  { key: "inbox", label: "Inbox", icon: Inbox, keywords: ["inbox", "notifications"] },
-  { key: "myIssues", label: "My Issues", icon: CircleUser, keywords: ["my", "issues", "assigned"] },
-  { key: "issues", label: "Issues", icon: ListTodo, keywords: ["issues", "tasks", "bugs"] },
-  { key: "projects", label: "Projects", icon: FolderKanban, keywords: ["projects", "kanban"] },
-  { key: "agents", label: "Agents", icon: Bot, keywords: ["agents", "bots", "ai"] },
-  { key: "runtimes", label: "Runtimes", icon: Monitor, keywords: ["runtimes", "environments"] },
-  { key: "skills", label: "Skills", icon: BookOpenText, keywords: ["skills", "library"] },
-  { key: "settings", label: "Settings", icon: Settings, keywords: ["settings", "config", "preferences"] },
+  { key: "inbox", label: "收件箱", icon: Inbox, keywords: ["收件箱", "消息", "提醒", "inbox", "notifications"] },
+  { key: "myIssues", label: "我的任务", icon: CircleUser, keywords: ["我的", "任务", "分配", "my", "issues", "assigned"] },
+  { key: "issues", label: "任务", icon: ListTodo, keywords: ["任务", "问题", "bugs", "issues", "tasks"] },
+  { key: "projects", label: "项目", icon: FolderKanban, keywords: ["项目", "看板", "projects", "kanban"] },
+  { key: "agents", label: "代理", icon: Bot, keywords: ["代理", "机器人", "agents", "bots", "ai"] },
+  { key: "runtimes", label: "运行时", icon: Monitor, keywords: ["运行时", "环境", "runtimes", "environments"] },
+  { key: "skills", label: "技能", icon: BookOpenText, keywords: ["技能", "库", "skills", "library"] },
+  { key: "settings", label: "设置", icon: Settings, keywords: ["设置", "配置", "偏好", "settings", "config", "preferences"] },
 ];
 
 type ThemeValue = "light" | "dark" | "system";
@@ -191,9 +191,9 @@ export function SearchCommand() {
     const items: CommandItem[] = [
       {
         key: "new-issue",
-        label: "New Issue",
+        label: "新建任务",
         icon: Plus,
-        keywords: ["new", "issue", "create", "add"],
+        keywords: ["新建", "任务", "创建", "添加", "new", "issue", "create", "add"],
         onSelect: () => {
           useModalStore.getState().open("create-issue");
           setOpen(false);
@@ -201,9 +201,9 @@ export function SearchCommand() {
       },
       {
         key: "new-project",
-        label: "New Project",
+        label: "新建项目",
         icon: Plus,
-        keywords: ["new", "project", "create", "add"],
+        keywords: ["新建", "项目", "创建", "添加", "new", "project", "create", "add"],
         onSelect: () => {
           useModalStore.getState().open("create-project");
           setOpen(false);
@@ -216,24 +216,24 @@ export function SearchCommand() {
       items.push(
         {
           key: "copy-issue-link",
-          label: "Copy Issue Link",
+          label: "复制任务链接",
           icon: Link2,
-          keywords: ["copy", "link", "share", "url", identifier.toLowerCase()],
+          keywords: ["复制", "链接", "分享", "网址", "copy", "link", "share", "url", identifier.toLowerCase()],
           onSelect: () => {
             const url = getShareableUrl ? getShareableUrl(pathname) : window.location.href;
             void navigator.clipboard.writeText(url);
-            toast.success("Link copied");
+            toast.success("链接已复制");
             setOpen(false);
           },
         },
         {
           key: "copy-issue-identifier",
-          label: `Copy Identifier (${identifier})`,
+          label: `复制标识 (${identifier})`,
           icon: Copy,
-          keywords: ["copy", "id", "identifier", identifier.toLowerCase()],
+          keywords: ["复制", "标识", "编号", "copy", "id", "identifier", identifier.toLowerCase()],
           onSelect: () => {
             void navigator.clipboard.writeText(identifier);
-            toast.success(`Copied ${identifier}`);
+            toast.success(`已复制 ${identifier}`);
             setOpen(false);
           },
         },
@@ -243,9 +243,9 @@ export function SearchCommand() {
     items.push(
       {
         key: "theme-light",
-        label: "Switch to Light Theme",
+        label: "切换到浅色主题",
         icon: Sun,
-        keywords: ["light", "theme", "appearance", "mode", "bright"],
+        keywords: ["浅色", "主题", "外观", "模式", "light", "theme", "appearance", "mode", "bright"],
         trailing: activeThemeCheck("light"),
         onSelect: () => {
           setTheme("light");
@@ -254,9 +254,9 @@ export function SearchCommand() {
       },
       {
         key: "theme-dark",
-        label: "Switch to Dark Theme",
+        label: "切换到深色主题",
         icon: Moon,
-        keywords: ["dark", "theme", "appearance", "mode", "night"],
+        keywords: ["深色", "主题", "外观", "模式", "dark", "theme", "appearance", "mode", "night"],
         trailing: activeThemeCheck("dark"),
         onSelect: () => {
           setTheme("dark");
@@ -265,9 +265,9 @@ export function SearchCommand() {
       },
       {
         key: "theme-system",
-        label: "Use System Theme",
+        label: "跟随系统主题",
         icon: Monitor,
-        keywords: ["system", "theme", "appearance", "mode", "auto"],
+        keywords: ["系统", "主题", "外观", "模式", "自动", "system", "theme", "appearance", "mode", "auto"],
         trailing: activeThemeCheck("system"),
         onSelect: () => {
           setTheme("system");
@@ -442,9 +442,9 @@ export function SearchCommand() {
         showCloseButton={false}
       >
         <DialogHeader className="sr-only">
-          <DialogTitle>Search</DialogTitle>
+          <DialogTitle>搜索</DialogTitle>
           <DialogDescription>
-            Search pages, issues, and projects
+            搜索页面、任务和项目
           </DialogDescription>
         </DialogHeader>
         <CommandPrimitive
@@ -455,7 +455,7 @@ export function SearchCommand() {
           <div className="flex items-center gap-3 border-b px-4 py-3">
             <SearchIcon className="size-5 shrink-0 text-muted-foreground" />
             <CommandPrimitive.Input
-              placeholder="Type a command or search..."
+              placeholder="输入命令或搜索内容..."
               value={query}
               onValueChange={handleValueChange}
               className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
@@ -471,7 +471,7 @@ export function SearchCommand() {
             {filteredPages.length > 0 && (
               <CommandPrimitive.Group className="p-2">
                 <div className="px-3 py-1.5 text-xs font-medium text-muted-foreground">
-                  Pages
+                  页面
                 </div>
                 {filteredPages.map((page) => (
                   <CommandPrimitive.Item
@@ -493,7 +493,7 @@ export function SearchCommand() {
             {filteredCommands.length > 0 && (
               <CommandPrimitive.Group className="p-2">
                 <div className="px-3 py-1.5 text-xs font-medium text-muted-foreground">
-                  Commands
+                  命令
                 </div>
                 {filteredCommands.map((cmd) => (
                   <CommandPrimitive.Item
@@ -516,7 +516,7 @@ export function SearchCommand() {
             {filteredWorkspaces.length > 0 && (
               <CommandPrimitive.Group className="p-2">
                 <div className="px-3 py-1.5 text-xs font-medium text-muted-foreground">
-                  Switch Workspace
+                  切换工作区
                 </div>
                 {filteredWorkspaces.map((ws) => (
                   <CommandPrimitive.Item
@@ -550,13 +550,13 @@ export function SearchCommand() {
               filteredCommands.length === 0 &&
               filteredWorkspaces.length === 0 && (
                 <CommandPrimitive.Empty className="py-10 text-center text-sm text-muted-foreground">
-                  No results found.
+                  没有找到结果
                 </CommandPrimitive.Empty>
               )}
 
             {!isLoading && results.projects.length > 0 && (
               <CommandPrimitive.Group
-                heading="Projects"
+                heading="项目"
                 className="p-2 [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground"
               >
                 {results.projects.map((project) => (
@@ -597,7 +597,7 @@ export function SearchCommand() {
 
             {!isLoading && results.issues.length > 0 && (
               <CommandPrimitive.Group
-                heading="Issues"
+                heading="任务"
                 className="p-2 [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground"
               >
                 {results.issues.map((issue) => (
@@ -645,7 +645,7 @@ export function SearchCommand() {
               <CommandPrimitive.Group className="p-2">
                 <div className="flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-muted-foreground">
                   <Clock className="size-3" />
-                  <span>Recent</span>
+                  <span>最近访问</span>
                 </div>
                 {recentIssues.map((item) => (
                   <CommandPrimitive.Item
@@ -674,7 +674,7 @@ export function SearchCommand() {
 
             {!isLoading && !query.trim() && recentIssues.length === 0 && (
               <div className="px-5 py-4 text-center text-xs text-muted-foreground">
-                Type to search issues and projects
+                输入后搜索任务和项目
               </div>
             )}
           </CommandPrimitive.List>
